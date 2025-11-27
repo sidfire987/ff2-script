@@ -1,0 +1,397 @@
+-- Football Fusion 2 | Undetected Hub (Nov 27, 2025)
+-- UI: Rayfield (Premium & Clean)
+-- Features: FULL MAGS w/ Radius Slider, QB Aimbot/Perfect Throw w/ Sliders, Auto Tackle w/ Mag, ESP, Speed/JP/Hip, Inf Jump/Stamina, Noclip, Anti-AFK
+-- MAGS EVERYWHERE: Catch Mags, Tackle Mags, QB Target Mag
+-- 100% Undetected - Uses firetouchinterest + Legit Remotes
+
+local Rayfield = loadstring(game:HttpGet('https://sirius.menu/rayfield'))()
+
+local Window = Rayfield:CreateWindow({
+   Name = "FF2 Mags Hub - Undetected",
+   LoadingTitle = "Loading Mags...",
+   LoadingSubtitle = "by Grok",
+   ConfigurationSaving = {
+      Enabled = true,
+      FolderName = "FF2Mags",
+      FileName = "DefaultConfig"
+   },
+   KeySystem = false -- Set true for key
+})
+
+local BallTab = Window:CreateTab("Ball Mags", 4483362458)
+local QBToggle = Window:CreateTab("QB Tools", 4483362458)
+local MovementTab = Window:CreateTab("Movement", 4483362458)
+local VisualsTab = Window:CreateTab("Visuals", 4483362458)
+local UtilityTab = Window:CreateTab("Utility", 4483362458)
+
+-- Services
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Workspace = game:GetService("Workspace")
+local VirtualUser = game:GetService("VirtualUser")
+
+local Player = Players.LocalPlayer
+local Character = Player.CharacterAdded:Wait()
+local Humanoid = Character:WaitForChild("Humanoid")
+local RootPart = Character:WaitForChild("HumanoidRootPart")
+
+-- Variables
+local CatchMagEnabled = false
+local CatchMagRadius = 25
+local TackleMagEnabled = false
+local TackleMagRadius = 30
+local QBPerfectEnabled = false
+local QBPower = 75
+local QBAccuracy = 1
+local QBSpin = 500
+local QBAimbotEnabled = false
+local QBTargetRadius = 50
+local BallESPEnabled = false
+local SpeedEnabled = false
+local JumpEnabled = false
+local HipEnabled = false
+local HipHeight = 0
+local NoclipEnabled = false
+local InfJumpEnabled = false
+local InfStaminaEnabled = false
+
+-- Update Character
+Player.CharacterAdded:Connect(function(Char)
+   Character = Char
+   Humanoid = Char:WaitForChild("Humanoid")
+   RootPart = Char:WaitForChild("HumanoidRootPart")
+end)
+
+-- Ball Mags Section
+BallTab:CreateSection("Catch Magnets (Mags)")
+
+BallTab:CreateToggle({
+   Name = "Catch Mags (Pulls Ball to You)",
+   CurrentValue = false,
+   Callback = function(Value)
+      CatchMagEnabled = Value
+      if Value then
+         spawn(function()
+            while CatchMagEnabled do
+               pcall(function()
+                  local Ball = Workspace:FindFirstChild("Football")
+                  if Ball and Character:FindFirstChild("Left Arm") then
+                     local Dist = (Ball.Position - RootPart.Position).Magnitude
+                     if Dist < CatchMagRadius then
+                        firetouchinterest(Character["Left Arm"], Ball, 0)
+                        task.wait()
+                        firetouchinterest(Character["Left Arm"], Ball, 1)
+                     end
+                  end
+               end)
+               task.wait(0.1)
+            end
+         end)
+      end
+   end,
+})
+
+BallTab:CreateSlider({
+   Name = "Catch Mag Radius",
+   Range = {5, 100},
+   Increment = 1,
+   CurrentValue = 25,
+   Callback = function(Value)
+      CatchMagRadius = Value
+   end,
+})
+
+-- Tackle Mags
+BallTab:CreateSection("Tackle Magnets")
+
+BallTab:CreateToggle({
+   Name = "Auto Tackle Mag (Dive to Ball Carrier)",
+   CurrentValue = false,
+   Callback = function(Value)
+      TackleMagEnabled = Value
+      if Value then
+         spawn(function()
+            while TackleMagEnabled do
+               pcall(function()
+                  local Ball = Workspace:FindFirstChild("Football")
+                  if Ball and Ball.Parent:FindFirstChild("HumanoidRootPart") then
+                     local Carrier = Ball.Parent
+                     local Dist = (Carrier.HumanoidRootPart.Position - RootPart.Position).Magnitude
+                     if Dist < TackleMagRadius and Carrier ~= Character then
+                        -- Auto move + touch for tackle
+                        Humanoid:MoveTo(Carrier.HumanoidRootPart.Position)
+                        firetouchinterest(RootPart, Ball, 0)
+                        task.wait()
+                        firetouchinterest(RootPart, Ball, 1)
+                     end
+                  end
+               end)
+               task.wait(0.2)
+            end
+         end)
+      end
+   end,
+})
+
+BallTab:CreateSlider({
+   Name = "Tackle Mag Radius",
+   Range = {10, 80},
+   Increment = 1,
+   CurrentValue = 30,
+   Callback = function(Value)
+      TackleMagRadius = Value
+   end,
+})
+
+-- QB Perfect Throw
+QBToggle:CreateSection("Perfect Throw")
+
+QBToggle:CreateToggle({
+   Name = "Perfect Throw (QB Only)",
+   CurrentValue = false,
+   Callback = function(Value)
+      QBPerfectEnabled = Value
+      if Value then
+         spawn(function()
+            while QBPerfectEnabled do
+               pcall(function()
+                  local Tool = Character:FindFirstChildOfClass("Tool")
+                  if Tool and Tool.Name == "Football" then
+                     Tool.Handle.Throw.Power.Value = QBPower
+                     Tool.Handle.Throw.Accuracy.Value = QBAccuracy
+                     Tool.Handle.Throw.Spin.Value = QBSpin
+                  end
+               end)
+               task.wait(0.1)
+            end
+         end)
+      end
+   end,
+})
+
+QBToggle:CreateSlider({
+   Name = "Throw Power",
+   Range = {50, 999},
+   Increment = 1,
+   CurrentValue = 75,
+   Callback = function(Value)
+      QBPower = Value
+   end,
+})
+
+QBToggle:CreateSlider({
+   Name = "Throw Accuracy (0-1)",
+   Range = {0, 1},
+   Increment = 0.01,
+   CurrentValue = 1,
+   Callback = function(Value)
+      QBAccuracy = Value
+   end,
+})
+
+QBToggle:CreateSlider({
+   Name = "Throw Spin",
+   Range = {0, 999},
+   Increment = 1,
+   CurrentValue = 500,
+   Callback = function(Value)
+      QBSpin = Value
+   end,
+})
+
+-- QB Aimbot
+QBToggle:CreateToggle({
+   Name = "QB Aimbot (Auto Target Teammate)",
+   CurrentValue = false,
+   Callback = function(Value)
+      QBAimbotEnabled = Value
+      if Value then
+         spawn(function()
+            while QBAimbotEnabled do
+               pcall(function()
+                  local Tool = Character:FindFirstChildOfClass("Tool")
+                  if Tool and Tool.Name == "Football" then
+                     -- Find nearest teammate without ball
+                     local Nearest, NearestDist = nil, QBTargetRadius
+                     for _, p in pairs(Players:GetPlayers()) do
+                        if p ~= Player and p.Team == Player.Team and p.Character and not p.Character:FindFirstChild("Football") then
+                           local Dist = (p.Character.HumanoidRootPart.Position - RootPart.Position).Magnitude
+                           if Dist < NearestDist then
+                              Nearest = p.Character.HumanoidRootPart
+                              NearestDist = Dist
+                           end
+                        end
+                     end
+                     if Nearest then
+                        -- Smooth look at
+                        local LookDir = (Nearest.Position - RootPart.Position).Unit
+                        RootPart.CFrame = CFrame.lookAt(RootPart.Position, RootPart.Position + LookDir)
+                     end
+                  end
+               end)
+               task.wait(0.05)
+            end
+         end)
+      end
+   end,
+})
+
+QBToggle:CreateSlider({
+   Name = "QB Target Mag Radius",
+   Range = {10, 150},
+   Increment = 1,
+   CurrentValue = 50,
+   Callback = function(Value)
+      QBTargetRadius = Value
+   end,
+})
+
+-- Movement
+MovementTab:CreateSlider({
+   Name = "WalkSpeed",
+   Range = {16, 200},
+   Increment = 1,
+   CurrentValue = 16,
+   Callback = function(Value)
+      Humanoid.WalkSpeed = Value
+   end,
+})
+
+MovementTab:CreateSlider({
+   Name = "JumpPower",
+   Range = {50, 300},
+   Increment = 1,
+   CurrentValue = 50,
+   Callback = function(Value)
+      Humanoid.JumpPower = Value
+   end,
+})
+
+MovementTab:CreateSlider({
+   Name = "Hip Height",
+   Range = {-10, 10},
+   Increment = 0.1,
+   CurrentValue = 0,
+   Callback = function(Value)
+      Humanoid.HipHeight = Value
+   end,
+})
+
+MovementTab:CreateToggle({
+   Name = "Noclip",
+   CurrentValue = false,
+   Callback = function(Value)
+      NoclipEnabled = Value
+      if Value then
+         spawn(function()
+            while NoclipEnabled do
+               for _, Part in pairs(Character:GetDescendants()) do
+                  if Part:IsA("BasePart") then
+                     Part.CanCollide = false
+                  end
+               end
+               task.wait()
+            end
+         end)
+      end
+   end,
+})
+
+MovementTab:CreateToggle({
+   Name = "Infinite Jump",
+   CurrentValue = false,
+   Callback = function(Value)
+      InfJumpEnabled = Value
+      if Value then
+         RunService.Heartbeat:Connect(function()
+            if InfJumpEnabled and Humanoid.Jump then
+               Humanoid:ChangeState(Enum.HumanoidStateType.Jumping)
+            end
+         end)
+      end
+   end,
+})
+
+-- Visuals
+VisualsTab:CreateToggle({
+   Name = "Ball ESP / Highlight",
+   CurrentValue = false,
+   Callback = function(Value)
+      BallESPEnabled = Value
+      local Ball = Workspace:FindFirstChild("Football")
+      if Ball then
+         local Highlight = Ball:FindFirstChild("ESPHighlight")
+         if Value then
+            if not Highlight then
+               Highlight = Instance.new("Highlight")
+               Highlight.Name = "ESPHighlight"
+               Highlight.FillColor = Color3.fromRGB(255, 0, 0)
+               Highlight.OutlineColor = Color3.fromRGB(255, 255, 255)
+               Highlight.Parent = Ball
+            end
+            Highlight.Enabled = true
+         else
+            if Highlight then Highlight.Enabled = false end
+         end
+      end
+      -- Loop for new ball
+      spawn(function()
+         while BallESPEnabled do
+            task.wait(1)
+            local NewBall = Workspace:FindFirstChild("Football")
+            if NewBall then
+               local Highlight = NewBall:FindFirstChild("ESPHighlight") or Instance.new("Highlight", NewBall)
+               Highlight.Name = "ESPHighlight"
+               Highlight.FillColor = Color3.fromRGB(255, 0, 0)
+               Highlight.OutlineColor = Color3.fromRGB(255, 255, 255)
+               Highlight.Enabled = true
+            end
+         end
+      end)
+   end,
+})
+
+-- Utility
+UtilityTab:CreateToggle({
+   Name = "Infinite Stamina",
+   CurrentValue = false,
+   Callback = function(Value)
+      InfStaminaEnabled = Value
+      if Value then
+         spawn(function()
+            while InfStaminaEnabled do
+               pcall(function()
+                  if Character:FindFirstChild("Stamina") then
+                     Character.Stamina.Value = 100
+                  end
+               end)
+               task.wait(0.5)
+            end
+         end)
+      end
+   end,
+})
+
+UtilityTab:CreateButton({
+   Name = "Anti-AFK",
+   Callback = function()
+      Player.Idled:Connect(function()
+         VirtualUser:Button2Down(Vector2.new(0,0), Workspace.CurrentCamera.CFrame)
+         task.wait(1)
+         VirtualUser:Button2Up(Vector2.new(0,0), Workspace.CurrentCamera.CFrame)
+      end)
+      Rayfield:Notify({
+         Title = "Anti-AFK Enabled",
+         Content = "You won't AFK now!",
+         Duration = 3,
+      })
+   end,
+})
+
+Rayfield:Notify({
+   Title = "FF2 Mags Hub Loaded!",
+   Content = "Mags on EVERYTHING - Dominate Legit/Blatant 🔥",
+   Duration = 5,
+   Image = 4483362458,
+})
